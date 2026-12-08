@@ -1,0 +1,33 @@
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         UI Layer (Jetpack Compose)                      │
+│  ┌─────────────┐   ┌─────────────────────────────────────────────────┐  │
+│  │ Auth Gate & │──▶│ Main Adaptive Shell (NavBar / NavigationRail)   │  │
+│  │ Sign-In UI  │   │  ┌─────────┐ ┌─────────┐ ┌───────┐ ┌─────────┐  │  │
+│  └─────────────┘   │  │ Markets │ │AI Coach │ │ Tools │ │ Journal │  │  │
+│                    │  │Watchlist│ │Chat/Scan│ │Calc/CL│ │KPIs/Logs│  │  │
+│                    │  └────┬────┘ └────┬────┘ └───┬───┘ └────┬────┘  │  │
+│                    └───────┼───────────┼──────────┼──────────┼───────┘  │
+└────────────────────────────┼───────────┼──────────┼──────────┼──────────┘
+                             ▼           ▼          ▼          ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    State Layer (Scoped MVVM ViewModels)                 │
+│   Shared Trade Handoff State (Symbol, Prices, Setup, Discipline Score)  │
+│   MarketsVM  │  AiCoachVM  │  ToolsVM  │  JournalVM  │  PreferencesVM   │
+└───────┬─────────────┬───────────┬────────────┬───────────────┬──────────┘
+        │             │           │            │               │
+        ▼             ▼           ▼            ▼               ▼
+┌──────────────┐ ┌─────────────────────┐ ┌────────────────────────────────┐
+│ Market Quote │ │  Firebase AI Logic  │ │   Firestore Repository Layer   │
+│  Repository  │ │     Repository      │ │ (Named DB Instance + Auth UID) │
+│  (Retrofit/  │ │ (App Check + Stream │ │  • User Profile & Preferences  │
+│   OkHttp)    │ │  + JSON Schema +    │ │  • Watchlist Symbols           │
+│              │ │  Model Failover)    │ │  • Pre-Trade Checklist Rules   │
+│              │ │                     │ │  • Trade Journal Entries       │
+└──────┬───────┘ └──────────┬──────────┘ └───────────────┬────────────────┘
+       ▼                    ▼                            ▼
+┌──────────────┐ ┌─────────────────────┐ ┌────────────────────────────────┐
+│ Public Quote │ │ Gemini 4 Hydrogen   │ │ Firebase Auth (Google Sign-In) │
+│ & Chart APIs │ │ ↳ Fallback:         │ │ + Cloud Firestore (Zero-Trust  │
+│ (+ Crypto/FX │ │   3.5 Flash-Lite    │ │   Per-User Security Rules)     │
+│  Fallbacks)  │ │                     │ │                                │
+└──────────────┘ └─────────────────────┘ └────────────────────────────────┘
